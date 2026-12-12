@@ -28,7 +28,7 @@ Nurbs2D_stiff = iga2Dmesh(FileName2,numPatchStiff,1);
 %--------------------------------------------------------------------------
 % Patch Connectivity (Interface: two plate patches + one stiffener patch)
 %--------------------------------------------------------------------------
-[Nurbs2D_plate,Nurbs2D_stiff,pconn] = patch_connectivity_v1(Nurbs2D_plate,Nurbs2D_stiff);
+[Nurbs2D_plate,Nurbs2D_stiff,pconn] = patch_connectivity(Nurbs2D_plate,Nurbs2D_stiff);
 %
 nvars = 0;
 for p = 1:size(pconn,1)

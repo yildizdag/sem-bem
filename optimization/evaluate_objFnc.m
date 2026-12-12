@@ -1,7 +1,7 @@
 function obj = evaluate_objFnc(Nurbs2D_plate,Nurbs2D_stiff,pconn,dcp)
 %--------------------------------------------------------------------------
 % Update Geometry
-[Nurbs2D_plate,Nurbs2D_stiff] = update_baseline_v2(Nurbs2D_plate,Nurbs2D_stiff,pconn,dcp);
+[Nurbs2D_plate,Nurbs2D_stiff] = update_baseline(Nurbs2D_plate,Nurbs2D_stiff,pconn,dcp);
 %--------------------------------------------------------------------------
 figure;
 hold on
@@ -29,7 +29,7 @@ elseif ET == 2
     shell_dof = 6;
 end
 % Create SEM Mesh
-semOpt2D = semOpt2Dmesh_v1(Nurbs2D_plate,Nurbs2D_stiff,N,shell_dof);
+semOpt2D = semOpt2Dmesh(Nurbs2D_plate,Nurbs2D_stiff,N,shell_dof);
 %--------------------------------------------------------------------------
 semOpt2D.ET = ET;
 semOpt2D.form = form;

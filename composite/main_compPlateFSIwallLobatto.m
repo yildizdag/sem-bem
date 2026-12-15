@@ -135,7 +135,16 @@ C = zeros(countBEM,countBEM);
 xiBEM = lobat(N);
 [N, dN] = shapefunc2DLobatto(xgp(:,1),xgp(:,2),xiBEM);
 [Ncenter,~] = shapefunc2DLobatto(0,0,xiBEM);
-% Subdivision between consecutive Lobatto points.
+% Distance-based quadrature (dist/element diagonal).
+quadOrder = [4 6 8 10 12];
+distRatio = [3 2 1 0.5];
+Nquad = cell(1,5); dNquad = cell(1,5); wquad = cell(1,5);
+for q = 1:5
+    [xq,wquad{q},~] = gaussQuad2d(quadOrder(q),quadOrder(q));
+    [Nquad{q},dNquad{q}] = shapefunc2DLobatto(xq(:,1),xq(:,2),xiBEM);
+end
+% Singular elements: 12x12 quadrature in each Lobatto subelement.
+[xq,wq,~] = gaussQuad2d(12,12);
 xgpSub = []; wgpSub = [];
 for j = 1:length(xiBEM)-1
     for i = 1:length(xiBEM)-1
@@ -143,13 +152,12 @@ for j = 1:length(xiBEM)-1
         dy = (xiBEM(j+1)-xiBEM(j))/2;
         xc = (xiBEM(i+1)+xiBEM(i))/2;
         yc = (xiBEM(j+1)+xiBEM(j))/2;
-        xgpSub = [xgpSub; xc+dx*xgp(:,1), yc+dy*xgp(:,2)];
-        wgpSub = [wgpSub; dx*dy*wgp];
+        xgpSub = [xgpSub; xc+dx*xq(:,1), yc+dy*xq(:,2)];
+        wgpSub = [wgpSub; dx*dy*wq];
     end
 end
 [Nsub,dNsub] = shapefunc2DLobatto(xgpSub(:,1),xgpSub(:,2),xiBEM);
 %------------------------------------
-dist_tol = 1/2;
 for j = 1:countBEM
     node_i = sembem2D.nodesBEM(j,:);
     node_ip = [node_i(1), -node_i(2), node_i(3)];
@@ -157,10 +165,27 @@ for j = 1:countBEM
         conn = sembem2D.connBEM(m,:);
         xyz = sembem2D.nodesBEM(conn,:);
         dist = norm(node_i-Ncenter*xyz);
-        if dist < dist_tol
+        onElement = any(conn == j);
+        % Wall edges may contain collocation points absent from conn.
+        if ~onElement && all(node_i >= min(xyz)-1E-8) && all(node_i <= max(xyz)+1E-8)
+            uv = [0;0];
+            for it = 1:10
+                [Nt,dNt] = shapefunc2DLobatto(uv(1),uv(2),xiBEM);
+                duv = (dNt(:,:,1)*xyz)'\(node_i-Nt*xyz)';
+                uv = uv+duv;
+                if norm(duv) < 1E-10
+                    break
+                end
+            end
+            [Nt,~] = shapefunc2DLobatto(uv(1),uv(2),xiBEM);
+            onElement = all(abs(uv) <= 1+1E-8) && norm(node_i-Nt*xyz) < 1E-8;
+        end
+        if onElement
             Ng = Nsub; dNg = dNsub; wg = wgpSub;
         else
-            Ng = N; dNg = dN; wg = wgp;
+            elSize = norm(max(xyz)-min(xyz));
+            q = 1+sum(dist/elSize < distRatio);
+            Ng = Nquad{q}; dNg = dNquad{q}; wg = wquad{q};
         end
         for g = 1:length(wg)
             posj = Ng(g,:)*xyz;

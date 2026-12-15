@@ -18,7 +18,7 @@ tStart = cputime;
 addpath('../sem_core/')
 addpath('geometry')
 %-Read the Geometry:
-FileName = 'vertRectComp_02_15x3_Wall_';
+FileName = 'vertRectComp_02_5x1_Wall_';
 semPatch = [1]; %Enter # SEM Patches
 bemPatch = [2:6]; %Enter # BEM Patches
 numPatch = 6;

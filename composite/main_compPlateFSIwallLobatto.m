@@ -135,7 +135,7 @@ C = zeros(countBEM,countBEM);
 xiBEM = lobat(N);
 [N, dN] = shapefunc2DLobatto(xgp(:,1),xgp(:,2),xiBEM);
 [Ncenter,~] = shapefunc2DLobatto(0,0,xiBEM);
-% Distance-based quadrature (dist/element diagonal).
+% Adaptive quadrature (dist/element diagonal).
 quadOrder = [4 6 8 10 12];
 distRatio = [3 2 1 0.5];
 Nquad = cell(1,5); dNquad = cell(1,5); wquad = cell(1,5);
